@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для тебя 💖</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(160deg, #ff758c, #ff7eb3);
+    overflow: hidden;
+}
+
+/* Секции */
+.section {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    transition: opacity 1s ease;
+}
+
+.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Карточка вопроса */
+.card {
+    background: rgba(255,255,255,0.95);
+    padding: 30px;
+    border-radius: 25px;
+    text-align: center;
+    width: 85%;
+    max-width: 350px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.card h1 {
+    color: #ff4d6d;
+    font-size: 22px;
+}
+
+button {
+    margin: 10px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 25px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.yes { background: #ff4d6d; color: white; }
+.no { background: #ccc; }
+
+/* Фото full screen */
+.gallery img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 1s ease;
+}
+
+.caption {
+    position: absolute;
+    bottom: 80px;
+    width: 90%;
+    text-align: center;
+    color: white;
+    font-size: 20px;
+    text-shadow: 0 0 10px rgba(0,0,0,0.7);
+}
+
+/* Финал */
+.final {
+    text-align: center;
+    color: white;
+    padding: 20px;
+}
+
+.final h1 {
+    font-size: 28px;
+    animation: fadeIn 2s ease forwards;
+}
+
+.final p {
+    margin-top: 20px;
+    font-size: 18px;
+    opacity: 0;
+    animation: fadeIn 3s ease forwards;
+    animation-delay: 1.5s;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform: translateY(20px);}
+    to {opacity:1; transform: translateY(0);}
+}
+
+/* Сердечки */
+.heart {
+    position: absolute;
+    font-size: 18px;
+    animation: floatUp 4s linear forwards;
+}
+
+@keyframes floatUp {
+    0% {opacity:1; transform: translateY(0);}
+    100% {opacity:0; transform: translateY(-150px);}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="loveSong" src="song.mp3"></audio>
+
+<!-- ВОПРОС -->
+<div class="section" id="question">
+    <div class="card">
+        <h1>Будешь моей валентинкой? 💖</h1>
+        <button class="yes" onclick="startLove()">Да 💕</button>
+        <button class="no" id="noBtn">Нет 🙈</button>
+    </div>
+</div>
+
+<!-- ГАЛЕРЕЯ -->
+<div class="section hidden gallery" id="gallery">
+    <img id="photo" src="photo1.jpg">
+    <div class="caption" id="caption">С тобой каждый момент волшебный ✨</div>
+</div>
+
+<!-- ФИНАЛ -->
+<div class="section hidden final" id="final">
+    <h1>И это только начало… 💫</h1>
+    <p>
+        Я хочу прожить с тобой еще тысячу счастливых моментов.<br>
+        С тобой. Всегда.
+    </p>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+
+noBtn.addEventListener("touchstart", moveButton);
+noBtn.addEventListener("mouseover", moveButton);
+
+function moveButton() {
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 50);
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+function startLove() {
+    document.getElementById("question").classList.add("hidden");
+    document.getElementById("gallery").classList.remove("hidden");
+    document.getElementById("loveSong").play();
+    startSlideshow();
+}
+
+/* --- ДОБАВЛЯЙ ФОТО СЮДА --- */
+const photos = [
+    "photo1.jpg",
+    "photo2.jpg",
+    "photo3.jpg",
+    "photo4.jpg",
+    "photo5.jpg"
+];
+
+const captions = [
+    "С тобой каждый момент волшебный ✨",
+    "Наши прогулки — моё счастье 🫂",
+    "Я люблю, как мы смеёмся вместе 💞",
+    "Ты мой дом и моё спокойствие 💕",
+    "Я выбираю тебя снова и снова 💖"
+];
+/* ---------------------------- */
+
+let current = 0;
+
+function startSlideshow() {
+    setInterval(() => {
+        current++;
+        if (current < photos.length) {
+            const img = document.getElementById("photo");
+            img.style.opacity = 0;
+            setTimeout(() => {
+                img.src = photos[current];
+                document.getElementById("caption").innerText = captions[current];
+                img.style.opacity = 1;
+            }, 500);
+        } else {
+            document.getElementById("gallery").classList.add("hidden");
+            document.getElementById("final").classList.remove("hidden");
+            createHearts();
+        }
+    }, 3500);
+}
+
+function createHearts() {
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.bottom = "0px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }, 300);
+}
+</script>
+
+</body>
+</html>
+
+
